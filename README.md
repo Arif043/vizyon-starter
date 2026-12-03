@@ -7,7 +7,7 @@ Der private Vizyon-Core wird über Composer eingebunden.
 
 Die Composer-Konfiguration bezieht `vizyon/core` direkt aus dem privaten
 GitHub-Repository `Arif043/vizyon`. Voraussetzung: Zugriff auf dieses Repository
-und ein veröffentlichter stabiler `v2.2.1`-Tag oder neuer. Eine lokale ZIP-Datei oder ein
+und ein veröffentlichter stabiler `v2.4.0`-Tag oder neuer. Eine lokale ZIP-Datei oder ein
 benachbarter Core-Ordner sind nicht nötig.
 
 [`Arif043/vizyon-starter`](https://github.com/Arif043/vizyon-starter) als
@@ -46,8 +46,8 @@ Vorher keine Migration starten. Eine eigene `composer.lock` versionieren.
 
 Composer installiert den Core nach `vendor/vizyon/core/` und
 veröffentlicht die CMS-Assets automatisch. Die `composer.json` muss dafür nicht
-bearbeitet werden. `^2.2.1` verlangt mindestens 2.2.1 mit den Komfortmethoden,
-der verbesserten SEO-Dateiauswahl und konfigurierbaren Textlimits bis 500.000 Zeichen.
+bearbeitet werden. `^2.4.0` verlangt mindestens 2.4.0 mit konfigurierbaren
+Website-Sicherheitsheadern, automatischer Sitemap und Datumsformatierung.
 Es erlaubt neuere kompatible 2.x-Versionen; die Lockdatei hält
 die tatsächlich installierte Version fest. Updates bewusst mit
 `composer update vizyon/core --with-dependencies` durchführen.
@@ -110,17 +110,44 @@ Kein direkter Datenbankzugriff und kein API-Token im Website-Template.
 Vollständige Beispiele, Rückgabeformate und Mobile-Medien im Core unter
 `docs/CONTENT-API.md`.
 
+## Security-Header der Website
+
+Der Core sendet für jede Antwort Sicherheits-Header. Für die eigenen Seiten
+(auch Vorschau, Medien, `robots.txt`, `sitemap.xml`) legt `config/security.php`
+sie fest: ein Array `Header-Name => Wert`. Ein Eintrag ersetzt den Core-Standard,
+`null` entfernt ihn, ein in einer Route gesetzter Header hat immer Vorrang.
+`/admin` und die JSON-API behalten ihre festen, strengen Header.
+
+```php
+return [
+    'Content-Security-Policy' => "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; "
+        . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+    'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
+];
+```
+
+Die Policy muss alles erlauben, was die Templates laden (Fonts, Analytics, Inline-Skripte).
+Kommentare, Popups und Statistik des CMS brauchen `'self'`; `blob:` in `img-src` und
+`media-src` ist für ungespeicherte Uploads in der Vorschau nötig.
+
+Die Starter-Vorlage liefert die Datei bereits aktiv aus: Skripte nur von der eigenen
+Website, keine Inline-Skripte, keine fremden Hosts, dazu eine `Permissions-Policy`.
+Für Fonts, Analytics oder Inline-Skripte die Policy vorher erweitern, sonst blockt der
+Browser sie. Bestehende Websites ohne die Datei erhalten nur die Core-Standards
+(unter anderem `frame-ancestors 'self'`).
+
 ## Bestehende Websites aktualisieren
 
 Nach Backup auf die aktuelle Mindestversion aktualisieren:
 
 ```sh
-composer require vizyon/core:^2.2.1 --with-all-dependencies
+composer require vizyon/core:^2.4.0 --with-all-dependencies
 ```
 
-Die neue Lockdatei versionieren und `composer assets` ausführen. 2.2.1 ist zu
-2.0/2.1/2.2.0 kompatibel und benötigt keine zusätzliche Datenbankmigration.
-Bestehende Templates müssen nicht geändert werden.
+Die neue Lockdatei versionieren und `composer assets` ausführen. Für ein Update
+von 2.3.0 auf 2.4.0 ist keine zusätzliche Datenbankmigration nötig.
+Eigene Kommentar-Clients rufen den CSRF-Token vor dem Absenden über
+`GET …/comments/token` ab. Das mitgelieferte Skript verwendet den neuen Endpunkt.
 
 Bestehende 1.x-Websites wechseln erst nach Backup und Prüfung ihrer Integrationen
 mit demselben Befehl auf den direkten Speicherablauf.
