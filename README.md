@@ -5,19 +5,24 @@ Der private Vizyon-Core wird über Composer eingebunden.
 
 ## Neues Website-Projekt
 
-Die Composer-Konfiguration bezieht `vizyon/core` direkt aus dem privaten
-GitHub-Repository `Arif043/vizyon`. Voraussetzung: Zugriff auf dieses Repository
-und ein veröffentlichter stabiler `v2.4.0`-Tag oder neuer. Eine lokale ZIP-Datei oder ein
-benachbarter Core-Ordner sind nicht nötig.
+Diese Vorlage erwartet den Core ab `1.3.0`. Composer bezieht
+ihn vom privaten Core-Repository, beginnend beim Tag `v1.0.0`.
+Für eine lokale Installation kann das neue Core-ZIP als Paketquelle dienen.
 
-[`Arif043/vizyon-starter`](https://github.com/Arif043/vizyon-starter) als
-GitHub-Template über „Use this template“ für eine neue Website verwenden,
-das neue Website-Repository klonen und in dessen Ordner wechseln.
-Bei manueller Übernahme keine `vendor/`, `var/`, `.env` oder alte Lockdatei kopieren.
+Die Starter-Dateien in das neue Website-Projekt kopieren. Eine eigene
+`composer.lock` erzeugen und versionieren. `vendor/`, `var/` und `.env`
+gehören zur jeweiligen Installation.
 
-## Privaten Composer-Zugang einrichten
+## Core-Paketquelle einrichten
 
-Für HTTPS einen GitHub-Token mit Leserechten auf das Core-Repository über
+Für eine Installation aus dem ZIP im Website-Projekt den absoluten Pfad
+zum entpackten Core eintragen:
+
+```sh
+composer config --json repositories.vizyon-local '{"type":"path","url":"/absoluter/pfad/zum/entpackten/core","options":{"symlink":false,"versions":{"vizyon/core":"1.3.0"}}}'
+```
+
+Für den regulären Download über HTTPS einen GitHub-Token mit Leserechten auf das Core-Repository über
 Composers globale Authentifizierung oder als CI-Secret `COMPOSER_AUTH`
 bereitstellen. Ein Fine-grained Token benötigt Zugriff auf das Repository
 und `Contents: read`. Niemals Tokens in `composer.json`, Git oder Befehle mit
@@ -45,11 +50,11 @@ anlegen und anschließend Sprache, Zeitzone und Anzeigeformate wählen.
 Vorher keine Migration starten. Eine eigene `composer.lock` versionieren.
 
 Composer installiert den Core nach `vendor/vizyon/core/` und
-veröffentlicht die CMS-Assets automatisch. Die `composer.json` muss dafür nicht
-bearbeitet werden. `^2.4.0` verlangt mindestens 2.4.0 mit konfigurierbaren
-Website-Sicherheitsheadern, automatischer Sitemap und Datumsformatierung.
-Es erlaubt neuere kompatible 2.x-Versionen; die Lockdatei hält
-die tatsächlich installierte Version fest. Updates bewusst mit
+veröffentlicht die CMS-Assets automatisch. Der neue Build `1.0.0` enthält
+konfigurierbare Website-Sicherheitsheader, die automatische Sitemap und die
+Datumsformatierung.
+Die Lockdatei hält die tatsächlich installierte Version und Paketquelle fest.
+Updates bewusst mit
 `composer update vizyon/core --with-dependencies` durchführen.
 Produktions-Builds verwenden `composer install --no-dev --prefer-dist --optimize-autoloader`.
 Ein fertiges Deployment inklusive `vendor/` benötigt keine GitHub-Zugangsdaten.
@@ -60,11 +65,10 @@ Ohne Seiten ist `/` absichtlich 404. Eigene PHP-Klassen nutzen `Website\`.
 
 `config/cms.json` definiert separat den CMS-Seitenkatalog unter „Inhalt“ und
 ist zunächst leer. Inhalte werden sprachabhängig in der Datenbank gespeichert.
-Seit Version 2.0 sind gespeicherte Änderungen sofort auf der Website sichtbar;
-einen separaten Entwurf-/Veröffentlichungsschritt gibt es nicht mehr.
+Gespeicherte Änderungen sind sofort auf der Website sichtbar.
 Details im jeweils installierten Core unter `docs/CONTENT.md`.
 
-## Große Textfelder ab 2.2.1
+## Große Textfelder
 
 Textfelder können über `"validation": { "maxLength": 500000 }` bis zu 500.000
 Unicode-Zeichen erlauben; für mehrzeilige Eingaben zusätzlich `"multiline": true`
@@ -75,12 +79,11 @@ sein eigenes Limit von 100.000 Zeichen.
 Inhalts-Payloads sind auf 8 MiB JSON begrenzt. Für große Texte bei MariaDB/MySQL
 `max_allowed_packet` auf mindestens 64 MiB (`67108864`) einstellen und PHP-/
 Webserver-Anfragelimits beachten. Das ist eine Servereinstellung, keine `.env`-
-Variable; Vizyon verändert sie nicht automatisch. Keine zusätzliche Migration
-gegenüber 2.2.0 erforderlich. Details im Core unter `docs/CONFIGURATION.md`.
+Variable; Vizyon verändert sie nicht automatisch. Details im Core unter `docs/CONFIGURATION.md`.
 
 ## Inhalte im Website-Template lesen
 
-Ab 2.1 stellt der Core automatisch `$content` und `$postContent` bereit.
+Der Core stellt automatisch `$content` und `$postContent` bereit.
 Eine eigene Adapterklasse wie `Website\Content\ContentSource` ist nicht nötig:
 
 ```php
@@ -110,6 +113,13 @@ Kein direkter Datenbankzugriff und kein API-Token im Website-Template.
 Vollständige Beispiele, Rückgabeformate und Mobile-Medien im Core unter
 `docs/CONTENT-API.md`.
 
+## Blog-Automatisierung
+
+Website-Templates lesen veröffentlichte Beiträge über die PHP-API. Externe
+Schreibzugriffe verwenden wie das Dashboard die Endpunkte `/api/v1/blogs` und
+`/api/v1/posts` (Core-`docs/BLOG-API.md`). Die öffentliche Website-Lese-API und
+die Gastkommentare behalten ihren Vertrag.
+
 ## Security-Header der Website
 
 Der Core sendet für jede Antwort Sicherheits-Header. Für die eigenen Seiten
@@ -130,28 +140,35 @@ Die Policy muss alles erlauben, was die Templates laden (Fonts, Analytics, Inlin
 Kommentare, Popups und Statistik des CMS brauchen `'self'`; `blob:` in `img-src` und
 `media-src` ist für ungespeicherte Uploads in der Vorschau nötig.
 
-Die Starter-Vorlage liefert die Datei bereits aktiv aus: Skripte nur von der eigenen
-Website, keine Inline-Skripte, keine fremden Hosts, dazu eine `Permissions-Policy`.
-Für Fonts, Analytics oder Inline-Skripte die Policy vorher erweitern, sonst blockt der
-Browser sie. Bestehende Websites ohne die Datei erhalten nur die Core-Standards
+Die Starter-Vorlage liefert die Datei bereits aktiv aus: Skripte und Styles nur von der
+eigenen Website, keine Inline-Skripte, keine Inline-Styles (`style="…"`, `<style>`), keine
+fremden Hosts, dazu eine `Permissions-Policy`. CSS gehört in Stylesheet-Dateien; Skripte
+dürfen weiter `element.style` setzen. Für Fonts, Analytics oder Inline-Code die Policy
+vorher erweitern, sonst blockt der Browser sie.
+
+Über HTTPS sendet der Core `Strict-Transport-Security: max-age=31536000`, auch hinter
+einem Proxy, der `X-Forwarded-Proto: https` setzt. Unterstützen alle Subdomains HTTPS,
+den Header in `config/security.php` um `includeSubDomains` erweitern. Bestehende Websites ohne die Datei erhalten nur die Core-Standards
 (unter anderem `frame-ancestors 'self'`).
 
 ## Bestehende Websites aktualisieren
 
-Nach Backup auf die aktuelle Mindestversion aktualisieren:
+Nach Backup die Paketquelle einrichten und aktualisieren:
 
 ```sh
-composer require vizyon/core:^2.4.0 --with-all-dependencies
+composer require vizyon/core:^1.3.0 --with-all-dependencies
 ```
 
-Die neue Lockdatei versionieren und `composer assets` ausführen. Für ein Update
-von 2.3.0 auf 2.4.0 ist keine zusätzliche Datenbankmigration nötig.
+Die neue Lockdatei versionieren und `composer assets` ausführen. Wer von 1.0.0
+kommt, führt vorher die additive Migration `Version20261203090000` für `/llms.txt`
+aus (`php vendor/bin/vizyon migrations migrate --no-interaction`); ab 1.1.0 ist
+bis 1.3.0 keine weitere Migration nötig.
 Eigene Kommentar-Clients rufen den CSRF-Token vor dem Absenden über
 `GET …/comments/token` ab. Das mitgelieferte Skript verwendet den neuen Endpunkt.
 
-Bestehende 1.x-Websites wechseln erst nach Backup und Prüfung ihrer Integrationen
-mit demselben Befehl auf den direkten Speicherablauf.
-Für diesen Versionswechsel ist keine zusätzliche Datenbankmigration erforderlich.
+Beim Wechsel vom ursprünglichen 1.0.0-Build (Commit `e9d6654`) die Integrationen und
+die Commit-Referenz in der Lockdatei prüfen.
+Im neuen Build veröffentlicht Speichern unmittelbar.
 
 ## Betrieb und Deployment
 
