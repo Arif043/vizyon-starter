@@ -5,7 +5,7 @@ Der private Vizyon-Core wird über Composer eingebunden.
 
 ## Neues Website-Projekt
 
-Diese Vorlage erwartet den Core ab `1.3.0`. Composer bezieht
+Diese Vorlage erwartet den Core ab `1.4.0`. Composer bezieht
 ihn vom privaten Core-Repository, beginnend beim Tag `v1.0.0`.
 Für eine lokale Installation kann das neue Core-ZIP als Paketquelle dienen.
 
@@ -19,7 +19,7 @@ Für eine Installation aus dem ZIP im Website-Projekt den absoluten Pfad
 zum entpackten Core eintragen:
 
 ```sh
-composer config --json repositories.vizyon-local '{"type":"path","url":"/absoluter/pfad/zum/entpackten/core","options":{"symlink":false,"versions":{"vizyon/core":"1.3.0"}}}'
+composer config --json repositories.vizyon-local '{"type":"path","url":"/absoluter/pfad/zum/entpackten/core","options":{"symlink":false,"versions":{"vizyon/core":"1.4.0"}}}'
 ```
 
 Für den regulären Download über HTTPS einen GitHub-Token mit Leserechten auf das Core-Repository über
@@ -156,13 +156,14 @@ den Header in `config/security.php` um `includeSubDomains` erweitern. Bestehende
 Nach Backup die Paketquelle einrichten und aktualisieren:
 
 ```sh
-composer require vizyon/core:^1.3.0 --with-all-dependencies
+composer require vizyon/core:^1.4.0 --with-all-dependencies
 ```
 
 Die neue Lockdatei versionieren und `composer assets` ausführen. Wer von 1.0.0
 kommt, führt vorher die additive Migration `Version20261203090000` für `/llms.txt`
-aus (`php vendor/bin/vizyon migrations migrate --no-interaction`); ab 1.1.0 ist
-bis 1.3.0 keine weitere Migration nötig.
+aus (`php vendor/bin/vizyon migrations migrate --no-interaction`); 1.4.0 bringt die
+Migrationen für E-Mail-Ausgang, Termine und Downloads; danach `vendor/bin/vizyon mail:send`
+jede Minute per Cron ausführen.
 Eigene Kommentar-Clients rufen den CSRF-Token vor dem Absenden über
 `GET …/comments/token` ab. Das mitgelieferte Skript verwendet den neuen Endpunkt.
 
