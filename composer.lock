@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9b53b34a0cf1ed1371af20deae72edf6",
+    "content-hash": "1a9e7e46248413540b3529b4d74dd22a",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -2876,16 +2876,16 @@
         },
         {
             "name": "vizyon/core",
-            "version": "v1.4.2",
+            "version": "v1.5.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:Arif043/vizyon.git",
-                "reference": "10646fb93bc7ac62137537b1828f3dee798c9ae7"
+                "reference": "7e1cf2216c61ed98413564647727733e9538fb4f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Arif043/vizyon/zipball/10646fb93bc7ac62137537b1828f3dee798c9ae7",
-                "reference": "10646fb93bc7ac62137537b1828f3dee798c9ae7",
+                "url": "https://api.github.com/repos/Arif043/vizyon/zipball/7e1cf2216c61ed98413564647727733e9538fb4f",
+                "reference": "7e1cf2216c61ed98413564647727733e9538fb4f",
                 "shasum": ""
             },
             "require": {
@@ -3214,10 +3214,10 @@
             ],
             "description": "Configuration-driven CMS built with Slim and Doctrine ORM.",
             "support": {
-                "source": "https://github.com/Arif043/vizyon/tree/v1.4.2",
+                "source": "https://github.com/Arif043/vizyon/tree/v1.5.0",
                 "issues": "https://github.com/Arif043/vizyon/issues"
             },
-            "time": "2026-12-12T14:42:54+00:00"
+            "time": "2026-12-12T16:14:20+00:00"
         }
     ],
     "packages-dev": [],
